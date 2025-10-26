@@ -1,0 +1,241 @@
+Country,Year,CO2_Emission
+Australia,2000,380.68
+Australia,2001,414.29
+Australia,2002,388.28
+Australia,2003,382.67
+Australia,2004,458.7
+Australia,2005,374.36
+Australia,2006,418.41
+Australia,2007,341.14
+Australia,2008,389.87
+Australia,2009,449.1
+Australia,2010,403.69
+Australia,2011,355.35
+Australia,2012,384.62
+Australia,2013,439.7
+Australia,2014,384.66
+Australia,2015,388.54
+Australia,2016,404.47
+Australia,2017,407.25
+Australia,2018,457.35
+Australia,2019,399.81
+Australia,2020,353.54
+Australia,2021,429.04
+Australia,2022,388.04
+Australia,2023,406.1
+Brazil,2000,510.4
+Brazil,2001,562.11
+Brazil,2002,452.19
+Brazil,2003,419.68
+Brazil,2004,524.21
+Brazil,2005,546.05
+Brazil,2006,515.02
+Brazil,2007,489.69
+Brazil,2008,479.47
+Brazil,2009,546.79
+Brazil,2010,520.06
+Brazil,2011,450.59
+Brazil,2012,584.63
+Brazil,2013,559.79
+Brazil,2014,464.01
+Brazil,2015,508.76
+Brazil,2016,474.35
+Brazil,2017,575.65
+Brazil,2018,561.34
+Brazil,2019,453.01
+Brazil,2020,555.2
+Brazil,2021,564.01
+Brazil,2022,551.22
+Brazil,2023,565.04
+Canada,2000,541.41
+Canada,2001,543.2
+Canada,2002,518.03
+Canada,2003,500.2
+Canada,2004,545.63
+Canada,2005,579.86
+Canada,2006,557.18
+Canada,2007,556.03
+Canada,2008,547.12
+Canada,2009,617.12
+Canada,2010,536.57
+Canada,2011,620.62
+Canada,2012,566.9
+Canada,2013,534.58
+Canada,2014,506.69
+Canada,2015,540.64
+Canada,2016,535.51
+Canada,2017,587.91
+Canada,2018,559.06
+Canada,2019,519.53
+Canada,2020,512.03
+Canada,2021,508.23
+Canada,2022,525.21
+Canada,2023,550.39
+China,2000,9891.12
+China,2001,10176.35
+China,2002,9778.13
+China,2003,9937.64
+China,2004,9896.54
+China,2005,10112.49
+China,2006,9904.66
+China,2007,10249.62
+China,2008,10030.63
+China,2009,9975.96
+China,2010,10206.18
+China,2011,9651.66
+China,2012,10091.77
+China,2013,9812.23
+China,2014,9792.7
+China,2015,9951.87
+China,2016,10214.36
+China,2017,10255.11
+China,2018,10051.87
+China,2019,9868.95
+China,2020,9787.63
+China,2021,10093.53
+China,2022,9999.54
+China,2023,10157.26
+Germany,2000,773.73
+Germany,2001,746.05
+Germany,2002,788.75
+Germany,2003,677.94
+Germany,2004,760.94
+Germany,2005,832.38
+Germany,2006,710.28
+Germany,2007,696.34
+Germany,2008,739.66
+Germany,2009,744.9
+Germany,2010,686.81
+Germany,2011,708.72
+Germany,2012,698.13
+Germany,2013,767.54
+Germany,2014,699.08
+Germany,2015,746.5
+Germany,2016,699.84
+Germany,2017,737.0
+Germany,2018,744.41
+Germany,2019,656.41
+Germany,2020,723.49
+Germany,2021,779.21
+Germany,2022,665.11
+Germany,2023,692.21
+India,2000,2527.49
+India,2001,2422.29
+India,2002,2532.59
+India,2003,2419.19
+India,2004,2459.18
+India,2005,2625.6
+India,2006,2602.48
+India,2007,2537.84
+India,2008,2459.53
+India,2009,2565.26
+India,2010,2559.83
+India,2011,2554.71
+India,2012,2501.67
+India,2013,2588.48
+India,2014,2458.16
+India,2015,2394.3
+India,2016,2618.34
+India,2017,2725.17
+India,2018,2554.24
+India,2019,2583.62
+India,2020,2595.6
+India,2021,2578.39
+India,2022,2602.24
+India,2023,2639.71
+Japan,2000,1211.84
+Japan,2001,1239.19
+Japan,2002,1197.7
+Japan,2003,1156.87
+Japan,2004,1138.39
+Japan,2005,1206.92
+Japan,2006,1178.79
+Japan,2007,1129.16
+Japan,2008,1183.55
+Japan,2009,1234.91
+Japan,2010,1262.95
+Japan,2011,1163.23
+Japan,2012,1195.3
+Japan,2013,1210.77
+Japan,2014,1105.75
+Japan,2015,1150.19
+Japan,2016,1182.41
+Japan,2017,1307.28
+Japan,2018,1169.81
+Japan,2019,1158.31
+Japan,2020,1173.61
+Japan,2021,1157.0
+Japan,2022,1218.21
+Japan,2023,1171.33
+Russia,2000,1697.49
+Russia,2001,1858.69
+Russia,2002,1514.95
+Russia,2003,1705.03
+Russia,2004,1702.76
+Russia,2005,1724.9
+Russia,2006,1701.42
+Russia,2007,1505.04
+Russia,2008,1677.96
+Russia,2009,1767.5
+Russia,2010,1795.12
+Russia,2011,1604.55
+Russia,2012,1633.41
+Russia,2013,1704.04
+Russia,2014,1752.41
+Russia,2015,1660.51
+Russia,2016,1649.58
+Russia,2017,1771.76
+Russia,2018,1691.8
+Russia,2019,1701.97
+Russia,2020,1634.19
+Russia,2021,1709.56
+Russia,2022,1654.22
+Russia,2023,1528.39
+United Kingdom,2000,404.28
+United Kingdom,2001,389.04
+United Kingdom,2002,401.38
+United Kingdom,2003,389.58
+United Kingdom,2004,378.16
+United Kingdom,2005,412.87
+United Kingdom,2006,394.91
+United Kingdom,2007,354.85
+United Kingdom,2008,398.82
+United Kingdom,2009,416.84
+United Kingdom,2010,411.24
+United Kingdom,2011,394.62
+United Kingdom,2012,359.95
+United Kingdom,2013,382.7
+United Kingdom,2014,395.72
+United Kingdom,2015,379.65
+United Kingdom,2016,393.63
+United Kingdom,2017,474.35
+United Kingdom,2018,392.67
+United Kingdom,2019,387.92
+United Kingdom,2020,398.25
+United Kingdom,2021,406.15
+United Kingdom,2022,370.78
+United Kingdom,2023,376.22
+United States,2000,5049.67
+United States,2001,5064.09
+United States,2002,5060.6
+United States,2003,5066.05
+United States,2004,4968.25
+United States,2005,5046.17
+United States,2006,5145.42
+United States,2007,4982.16
+United States,2008,4936.39
+United States,2009,5115.51
+United States,2010,4932.82
+United States,2011,4850.51
+United States,2012,4999.2
+United States,2013,4861.59
+United States,2014,4798.34
+United States,2015,4832.52
+United States,2016,4865.38
+United States,2017,5076.01
+United States,2018,4871.7
+United States,2019,4739.19
+United States,2020,5104.9
+United States,2021,5013.67
+United States,2022,4960.92
+United States,2023,4729.61
