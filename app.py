@@ -6,6 +6,7 @@ import plotly.express as px
 from tensorflow.keras.models import load_model
 import pickle
 import os
+from pdf_generator import create_country_report
 
 st.set_page_config(
     page_title="CO2 Emission Predictor",
@@ -174,6 +175,12 @@ st.markdown(f"""
 def load_data():
     """Load CO2 emissions data"""
     df = pd.read_csv('co2_emissions_data.csv')
+    return df
+
+@st.cache_data
+def load_sector_data():
+    """Load sector-wise emissions data"""
+    df = pd.read_csv('sector_emissions_data.csv')
     return df
 
 @st.cache_data
@@ -487,6 +494,621 @@ def page_trends():
             st.session_state.page = 'insights'
             st.rerun()
 
+def page_sectors():
+    """Sector-wise breakdown page"""
+    if 'selected_country' not in st.session_state:
+        st.warning("⚠️ Please select a country from the home page first.")
+        if st.button("← Go to Home"):
+            st.session_state.page = 'home'
+            st.rerun()
+        return
+    
+    country = st.session_state.selected_country
+    
+    st.markdown(f"""
+        <div class="main-header">
+            <h1>🏭 Sector-wise Breakdown</h1>
+            <p>{country}</p>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    sector_df = load_sector_data()
+    country_sector_data = sector_df[sector_df['Country'] == country].sort_values('Year')
+    
+    st.markdown("### 📊 Emission Distribution by Sector")
+    
+    latest_year = 2023
+    latest_data = country_sector_data[country_sector_data['Year'] == latest_year].iloc[0]
+    
+    col1, col2, col3 = st.columns(3)
+    
+    with col1:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h3 style="color: {NATURE_COLORS['primary']};">🚗 Transportation</h3>
+                <h2 style="color: {NATURE_COLORS['secondary']};">{latest_data['Transportation']:.2f}</h2>
+                <p style="color: {NATURE_COLORS['earth']};">Million Mt CO2</p>
+                <p style="color: {NATURE_COLORS['primary']}; font-weight: 600;">
+                    {(latest_data['Transportation']/latest_data['Total']*100):.1f}% of total
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h3 style="color: {NATURE_COLORS['primary']};">🏭 Industry</h3>
+                <h2 style="color: {NATURE_COLORS['secondary']};">{latest_data['Industry']:.2f}</h2>
+                <p style="color: {NATURE_COLORS['earth']};">Million Mt CO2</p>
+                <p style="color: {NATURE_COLORS['primary']}; font-weight: 600;">
+                    {(latest_data['Industry']/latest_data['Total']*100):.1f}% of total
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col3:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h3 style="color: {NATURE_COLORS['primary']};">⚡ Energy</h3>
+                <h2 style="color: {NATURE_COLORS['secondary']};">{latest_data['Energy']:.2f}</h2>
+                <p style="color: {NATURE_COLORS['earth']};">Million Mt CO2</p>
+                <p style="color: {NATURE_COLORS['primary']}; font-weight: 600;">
+                    {(latest_data['Energy']/latest_data['Total']*100):.1f}% of total
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("### 📈 Historical Trends by Sector")
+    
+    fig = go.Figure()
+    
+    fig.add_trace(go.Scatter(
+        x=country_sector_data['Year'],
+        y=country_sector_data['Transportation'],
+        mode='lines+markers',
+        name='Transportation',
+        line=dict(color='#FF6B35', width=3),
+        marker=dict(size=6),
+        fill='tonexty',
+        hovertemplate='<b>Transportation</b><br>Year: %{x}<br>Emission: %{y:.2f} Mt<extra></extra>'
+    ))
+    
+    fig.add_trace(go.Scatter(
+        x=country_sector_data['Year'],
+        y=country_sector_data['Industry'],
+        mode='lines+markers',
+        name='Industry',
+        line=dict(color='#8B7355', width=3),
+        marker=dict(size=6),
+        fill='tonexty',
+        hovertemplate='<b>Industry</b><br>Year: %{x}<br>Emission: %{y:.2f} Mt<extra></extra>'
+    ))
+    
+    fig.add_trace(go.Scatter(
+        x=country_sector_data['Year'],
+        y=country_sector_data['Energy'],
+        mode='lines+markers',
+        name='Energy',
+        line=dict(color='#87CEEB', width=3),
+        marker=dict(size=6),
+        fill='tozeroy',
+        hovertemplate='<b>Energy</b><br>Year: %{x}<br>Emission: %{y:.2f} Mt<extra></extra>'
+    ))
+    
+    fig.update_layout(
+        title=f'{country} - Sector-wise CO2 Emissions (2000-2023)',
+        xaxis_title='Year',
+        yaxis_title='CO2 Emissions (Million Metric Tons)',
+        hovermode='x unified',
+        template='plotly_white',
+        height=500,
+        font=dict(size=14),
+        plot_bgcolor='rgba(240,255,240,0.3)',
+        paper_bgcolor='white'
+    )
+    
+    st.plotly_chart(fig, use_container_width=True)
+    
+    st.markdown("### 🥧 Sector Distribution (2023)")
+    
+    pie_fig = go.Figure(data=[go.Pie(
+        labels=['Transportation', 'Industry', 'Energy'],
+        values=[latest_data['Transportation'], latest_data['Industry'], latest_data['Energy']],
+        hole=0.4,
+        marker=dict(colors=['#FF6B35', '#8B7355', '#87CEEB']),
+        textinfo='label+percent',
+        textfont=dict(size=16)
+    )])
+    
+    pie_fig.update_layout(
+        title=f'{country} - Emission Distribution by Sector',
+        height=450,
+        font=dict(size=14)
+    )
+    
+    st.plotly_chart(pie_fig, use_container_width=True)
+    
+    st.markdown("### 💡 Sector-Specific Recommendations")
+    
+    col1, col2, col3 = st.columns(3)
+    
+    with col1:
+        st.markdown(f"""
+            <div class="recommendation-box">
+                <h3>🚗 Transportation</h3>
+                <ul style="line-height: 1.8; color: {NATURE_COLORS['dark_green']};">
+                    <li>Expand EV infrastructure</li>
+                    <li>Promote public transit</li>
+                    <li>Implement carbon taxes on fuel</li>
+                    <li>Support remote work policies</li>
+                </ul>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown(f"""
+            <div class="recommendation-box">
+                <h3>🏭 Industry</h3>
+                <ul style="line-height: 1.8; color: {NATURE_COLORS['dark_green']};">
+                    <li>Carbon capture technology</li>
+                    <li>Energy-efficient manufacturing</li>
+                    <li>Green supply chains</li>
+                    <li>Circular economy practices</li>
+                </ul>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col3:
+        st.markdown(f"""
+            <div class="recommendation-box">
+                <h3>⚡ Energy</h3>
+                <ul style="line-height: 1.8; color: {NATURE_COLORS['dark_green']};">
+                    <li>Transition to renewables</li>
+                    <li>Smart grid systems</li>
+                    <li>Energy storage solutions</li>
+                    <li>Phase out coal power</li>
+                </ul>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        if st.button("← Back to Insights", use_container_width=True):
+            st.session_state.page = 'insights'
+            st.rerun()
+    
+    with col2:
+        if st.button("🏠 Home", use_container_width=True):
+            st.session_state.page = 'home'
+            st.rerun()
+
+def page_scenario():
+    """Policy scenario simulator page"""
+    if 'selected_country' not in st.session_state:
+        st.warning("⚠️ Please select a country from the home page first.")
+        if st.button("← Go to Home"):
+            st.session_state.page = 'home'
+            st.rerun()
+        return
+    
+    country = st.session_state.selected_country
+    
+    st.markdown(f"""
+        <div class="main-header">
+            <h1>🎯 Policy Impact Simulator</h1>
+            <p>{country}</p>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+        <div class="country-card">
+            <p style="font-size: 1.05rem; line-height: 1.8; color: #2D5016;">
+                Model the impact of different policy interventions on future CO2 emissions. 
+                Adjust the sliders to see how various strategies could affect emission levels by 2030.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    df = load_data()
+    predictions = load_predictions()
+    
+    country_data = df[df['Country'] == country].sort_values('Year')
+    baseline_2023 = country_data[country_data['Year'] == 2023]['CO2_Emission'].values[0]
+    baseline_2026 = predictions[country][-1]
+    
+    st.markdown("### 🎛️ Policy Interventions")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.markdown("#### 🚗 Transportation Policies")
+        ev_adoption = st.slider(
+            "Electric Vehicle Adoption Rate",
+            0, 100, 30,
+            help="Percentage of new vehicles that are electric by 2030"
+        )
+        
+        public_transport = st.slider(
+            "Public Transport Investment",
+            0, 100, 40,
+            help="Increase in public transportation usage (%)"
+        )
+        
+        st.markdown("#### 🏭 Industrial Policies")
+        carbon_capture = st.slider(
+            "Carbon Capture Implementation",
+            0, 100, 20,
+            help="Percentage of industries with carbon capture technology"
+        )
+        
+        energy_efficiency = st.slider(
+            "Industrial Energy Efficiency",
+            0, 100, 35,
+            help="Improvement in industrial energy efficiency (%)"
+        )
+    
+    with col2:
+        st.markdown("#### ⚡ Energy Policies")
+        renewable_energy = st.slider(
+            "Renewable Energy Share",
+            0, 100, 50,
+            help="Percentage of energy from renewable sources by 2030"
+        )
+        
+        coal_phaseout = st.slider(
+            "Coal Phase-out Progress",
+            0, 100, 45,
+            help="Reduction in coal-based energy generation (%)"
+        )
+        
+        st.markdown("#### 🌳 Environmental Policies")
+        reforestation = st.slider(
+            "Reforestation Programs",
+            0, 100, 25,
+            help="Scale of tree planting initiatives (%)"
+        )
+        
+        carbon_tax = st.slider(
+            "Carbon Tax Effectiveness",
+            0, 100, 30,
+            help="Economic incentive level for emission reduction (%)"
+        )
+    
+    transport_impact = (ev_adoption * 0.004 + public_transport * 0.003) / 100
+    industry_impact = (carbon_capture * 0.005 + energy_efficiency * 0.004) / 100
+    energy_impact = (renewable_energy * 0.006 + coal_phaseout * 0.005) / 100
+    environmental_impact = (reforestation * 0.002 + carbon_tax * 0.003) / 100
+    
+    total_reduction = transport_impact + industry_impact + energy_impact + environmental_impact
+    
+    projected_2030_baseline = baseline_2026 * 1.02
+    
+    projected_2030_with_policies = projected_2030_baseline * (1 - total_reduction)
+    
+    reduction_amount = projected_2030_baseline - projected_2030_with_policies
+    reduction_percent = (reduction_amount / projected_2030_baseline) * 100
+    
+    st.markdown("---")
+    st.markdown("### 📊 Projected Impact")
+    
+    col1, col2, col3 = st.columns(3)
+    
+    with col1:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h4 style="color: {NATURE_COLORS['primary']};">2030 Baseline</h4>
+                <h2 style="color: {NATURE_COLORS['earth']};">{projected_2030_baseline:.2f}</h2>
+                <p style="color: {NATURE_COLORS['earth']};">Million Mt (no intervention)</p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h4 style="color: {NATURE_COLORS['primary']};">2030 with Policies</h4>
+                <h2 style="color: {NATURE_COLORS['dark_green']};">{projected_2030_with_policies:.2f}</h2>
+                <p style="color: {NATURE_COLORS['dark_green']};">Million Mt</p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col3:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h4 style="color: {NATURE_COLORS['primary']};">Reduction Achieved</h4>
+                <h2 style="color: {NATURE_COLORS['secondary']};">{reduction_amount:.2f}</h2>
+                <p style="color: {NATURE_COLORS['secondary']};">Million Mt ({reduction_percent:.1f}%)</p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("### 📈 Scenario Visualization")
+    
+    scenario_years = [2023, 2026, 2030]
+    baseline_scenario = [baseline_2023, baseline_2026, projected_2030_baseline]
+    policy_scenario = [baseline_2023, baseline_2026, projected_2030_with_policies]
+    
+    fig = go.Figure()
+    
+    fig.add_trace(go.Scatter(
+        x=scenario_years,
+        y=baseline_scenario,
+        mode='lines+markers',
+        name='Business as Usual',
+        line=dict(color=NATURE_COLORS['sunset'], width=3, dash='dash'),
+        marker=dict(size=10),
+        hovertemplate='<b>Business as Usual</b><br>Year: %{x}<br>Emission: %{y:.2f} Mt<extra></extra>'
+    ))
+    
+    fig.add_trace(go.Scatter(
+        x=scenario_years,
+        y=policy_scenario,
+        mode='lines+markers',
+        name='With Policy Interventions',
+        line=dict(color=NATURE_COLORS['dark_green'], width=3),
+        marker=dict(size=10),
+        hovertemplate='<b>With Policies</b><br>Year: %{x}<br>Emission: %{y:.2f} Mt<extra></extra>'
+    ))
+    
+    fig.add_shape(
+        type="rect",
+        x0=2029.5, x1=2030.5,
+        y0=min(policy_scenario), y1=max(baseline_scenario),
+        fillcolor=NATURE_COLORS['light_green'],
+        opacity=0.2,
+        line_width=0,
+    )
+    
+    fig.update_layout(
+        title=f'{country} - Policy Impact Scenario (2023-2030)',
+        xaxis_title='Year',
+        yaxis_title='CO2 Emissions (Million Metric Tons)',
+        hovermode='x unified',
+        template='plotly_white',
+        height=500,
+        font=dict(size=14),
+        plot_bgcolor='rgba(240,255,240,0.3)',
+        paper_bgcolor='white'
+    )
+    
+    st.plotly_chart(fig, use_container_width=True)
+    
+    st.markdown("### 💡 Impact Analysis")
+    
+    if reduction_percent > 20:
+        impact_level = "Excellent"
+        impact_color = NATURE_COLORS['dark_green']
+        impact_emoji = "🌟"
+    elif reduction_percent > 10:
+        impact_level = "Good"
+        impact_color = NATURE_COLORS['secondary']
+        impact_emoji = "✅"
+    elif reduction_percent > 5:
+        impact_level = "Moderate"
+        impact_color = NATURE_COLORS['earth']
+        impact_emoji = "⚠️"
+    else:
+        impact_level = "Limited"
+        impact_color = NATURE_COLORS['sunset']
+        impact_emoji = "📊"
+    
+    st.markdown(f"""
+        <div class="insight-box">
+            <h3>{impact_emoji} Impact Assessment: {impact_level}</h3>
+            <p style="font-size: 1.1rem; line-height: 1.6;">
+                The selected policy interventions would reduce CO2 emissions by 
+                <strong style="color: {impact_color};">{reduction_amount:.2f} million metric tons</strong> 
+                ({reduction_percent:.1f}%) by 2030 compared to the business-as-usual scenario.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.markdown(f"""
+            <div class="recommendation-box">
+                <h3>🎯 Key Contributing Factors</h3>
+                <ul style="line-height: 1.8; color: {NATURE_COLORS['dark_green']};">
+                    <li>Energy sector policies: {(energy_impact * 100):.1f}% reduction</li>
+                    <li>Industrial measures: {(industry_impact * 100):.1f}% reduction</li>
+                    <li>Transportation changes: {(transport_impact * 100):.1f}% reduction</li>
+                    <li>Environmental programs: {(environmental_impact * 100):.1f}% reduction</li>
+                </ul>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown(f"""
+            <div class="recommendation-box">
+                <h3>💪 Next Steps</h3>
+                <ul style="line-height: 1.8; color: {NATURE_COLORS['dark_green']};">
+                    <li>Set clear implementation timelines</li>
+                    <li>Allocate budgets for priority areas</li>
+                    <li>Establish monitoring frameworks</li>
+                    <li>Engage stakeholders across sectors</li>
+                </ul>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        if st.button("← Back to Insights", use_container_width=True):
+            st.session_state.page = 'insights'
+            st.rerun()
+    
+    with col2:
+        if st.button("🏠 Home", use_container_width=True):
+            st.session_state.page = 'home'
+            st.rerun()
+
+def page_comparison():
+    """Country comparison page"""
+    st.markdown("""
+        <div class="main-header">
+            <h1>🔄 Country Comparison</h1>
+            <p>Compare CO2 Emissions Across Multiple Countries</p>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    df = load_data()
+    predictions = load_predictions()
+    countries = sorted(df['Country'].unique())
+    
+    st.markdown("### 🌍 Select Countries to Compare")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        selected_countries = st.multiselect(
+            "Choose 2-5 countries:",
+            countries,
+            default=['United States', 'China'] if 'comparison_countries' not in st.session_state else st.session_state.get('comparison_countries', ['United States', 'China']),
+            max_selections=5
+        )
+    
+    if len(selected_countries) < 2:
+        st.warning("⚠️ Please select at least 2 countries to compare.")
+        return
+    
+    st.session_state.comparison_countries = selected_countries
+    
+    st.markdown("### 📊 Emission Trends Comparison")
+    
+    fig = go.Figure()
+    
+    colors = ['#2D5016', '#FF6B35', '#87CEEB', '#8B7355', '#90EE90']
+    
+    for idx, country in enumerate(selected_countries):
+        country_data = df[df['Country'] == country].sort_values('Year')
+        historical_years = country_data['Year'].values
+        historical_emissions = country_data['CO2_Emission'].values
+        
+        future_years = [2024, 2025, 2026]
+        future_emissions = predictions[country]
+        
+        color = colors[idx % len(colors)]
+        
+        fig.add_trace(go.Scatter(
+            x=historical_years,
+            y=historical_emissions,
+            mode='lines+markers',
+            name=f'{country} (Historical)',
+            line=dict(color=color, width=2),
+            marker=dict(size=6),
+            hovertemplate=f'<b>{country}</b><br>Year: %{{x}}<br>Emission: %{{y:.2f}} Mt<extra></extra>'
+        ))
+        
+        fig.add_trace(go.Scatter(
+            x=future_years,
+            y=future_emissions,
+            mode='lines+markers',
+            name=f'{country} (Predicted)',
+            line=dict(color=color, width=2, dash='dash'),
+            marker=dict(size=8, symbol='star'),
+            hovertemplate=f'<b>{country}</b><br>Year: %{{x}}<br>Predicted: %{{y:.2f}} Mt<extra></extra>'
+        ))
+        
+        fig.add_trace(go.Scatter(
+            x=[historical_years[-1], future_years[0]],
+            y=[historical_emissions[-1], future_emissions[0]],
+            mode='lines',
+            line=dict(color=color, width=1, dash='dot'),
+            showlegend=False,
+            hoverinfo='skip'
+        ))
+    
+    fig.update_layout(
+        title='Multi-Country CO2 Emissions Comparison (2000-2026)',
+        xaxis_title='Year',
+        yaxis_title='CO2 Emissions (Million Metric Tons)',
+        hovermode='x unified',
+        template='plotly_white',
+        height=600,
+        font=dict(size=12),
+        plot_bgcolor='rgba(240,255,240,0.3)',
+        paper_bgcolor='white',
+        legend=dict(
+            orientation="v",
+            yanchor="top",
+            y=1,
+            xanchor="left",
+            x=1.02
+        )
+    )
+    
+    st.plotly_chart(fig, use_container_width=True)
+    
+    st.markdown("### 📈 Comparative Statistics")
+    
+    comparison_data = []
+    for country in selected_countries:
+        country_data = df[df['Country'] == country].sort_values('Year')
+        latest_emission = country_data[country_data['Year'] == 2023]['CO2_Emission'].values[0]
+        earliest_emission = country_data[country_data['Year'] == 2000]['CO2_Emission'].values[0]
+        predicted_2026 = predictions[country][-1]
+        
+        change_2000_2023 = latest_emission - earliest_emission
+        percent_change = ((latest_emission - earliest_emission) / earliest_emission) * 100
+        future_change = predicted_2026 - latest_emission
+        
+        comparison_data.append({
+            'Country': country,
+            '2000 Emissions': f"{earliest_emission:.2f}",
+            '2023 Emissions': f"{latest_emission:.2f}",
+            '2026 Prediction': f"{predicted_2026:.2f}",
+            'Change (2000-2023)': f"{change_2000_2023:+.2f} ({percent_change:+.1f}%)",
+            'Future Trend': f"{future_change:+.2f}"
+        })
+    
+    comparison_df = pd.DataFrame(comparison_data)
+    st.dataframe(comparison_df, use_container_width=True, hide_index=True)
+    
+    st.markdown("### 🏆 Rankings")
+    
+    col1, col2, col3 = st.columns(3)
+    
+    latest_data = df[df['Year'] == 2023]
+    country_emissions = latest_data[latest_data['Country'].isin(selected_countries)].sort_values('CO2_Emission', ascending=False)
+    
+    with col1:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h4 style="color: {NATURE_COLORS['primary']};">🥇 Highest Emitter (2023)</h4>
+                <h2 style="color: {NATURE_COLORS['sunset']}; font-size: 1.8rem;">{country_emissions.iloc[0]['Country']}</h2>
+                <p style="color: {NATURE_COLORS['earth']};">{country_emissions.iloc[0]['CO2_Emission']:.2f} Mt</p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown(f"""
+            <div class="metric-card">
+                <h4 style="color: {NATURE_COLORS['primary']};">🥉 Lowest Emitter (2023)</h4>
+                <h2 style="color: {NATURE_COLORS['dark_green']}; font-size: 1.8rem;">{country_emissions.iloc[-1]['Country']}</h2>
+                <p style="color: {NATURE_COLORS['earth']};">{country_emissions.iloc[-1]['CO2_Emission']:.2f} Mt</p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    with col3:
+        total_emissions = country_emissions['CO2_Emission'].sum()
+        st.markdown(f"""
+            <div class="metric-card">
+                <h4 style="color: {NATURE_COLORS['primary']};">🌍 Combined Total</h4>
+                <h2 style="color: {NATURE_COLORS['secondary']}; font-size: 1.8rem;">{total_emissions:.0f}</h2>
+                <p style="color: {NATURE_COLORS['earth']};">Million Mt</p>
+            </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+    
+    if st.button("🏠 Back to Home", use_container_width=False):
+        st.session_state.page = 'home'
+        st.rerun()
+
 def page_insights():
     """Insights and recommendations page"""
     if 'selected_country' not in st.session_state:
@@ -610,7 +1232,33 @@ def page_insights():
     
     st.markdown("---")
     
-    col1, col2 = st.columns(2)
+    st.markdown("### 📄 Export Report")
+    
+    if st.button("📥 Download PDF Report", use_container_width=False, type="primary"):
+        with st.spinner('Generating PDF report...'):
+            try:
+                pdf_filename = create_country_report(country, insights, recommendations, df, predictions)
+                
+                with open(pdf_filename, 'rb') as f:
+                    pdf_data = f.read()
+                
+                st.download_button(
+                    label="⬇️ Click to Download Report",
+                    data=pdf_data,
+                    file_name=pdf_filename,
+                    mime="application/pdf",
+                    use_container_width=False
+                )
+                
+                os.remove(pdf_filename)
+                
+                st.success(f"✅ PDF report for {country} is ready to download!")
+            except Exception as e:
+                st.error(f"Error generating PDF: {str(e)}")
+    
+    st.markdown("---")
+    
+    col1, col2, col3 = st.columns(3)
     
     with col1:
         if st.button("← Back to Trends", use_container_width=True):
@@ -618,6 +1266,11 @@ def page_insights():
             st.rerun()
     
     with col2:
+        if st.button("🏭 Sector Breakdown", use_container_width=True):
+            st.session_state.page = 'sectors'
+            st.rerun()
+    
+    with col3:
         if st.button("🏠 Home", use_container_width=True):
             st.session_state.page = 'home'
             st.rerun()
@@ -650,6 +1303,24 @@ def main():
             else:
                 st.warning("Select a country first!")
         
+        if st.button("🏭 Sector Breakdown", use_container_width=True, key='nav_sectors'):
+            if 'selected_country' in st.session_state:
+                st.session_state.page = 'sectors'
+                st.rerun()
+            else:
+                st.warning("Select a country first!")
+        
+        if st.button("🎯 Policy Simulator", use_container_width=True, key='nav_scenario'):
+            if 'selected_country' in st.session_state:
+                st.session_state.page = 'scenario'
+                st.rerun()
+            else:
+                st.warning("Select a country first!")
+        
+        if st.button("🔄 Compare Countries", use_container_width=True, key='nav_comparison'):
+            st.session_state.page = 'comparison'
+            st.rerun()
+        
         st.markdown("---")
         
         if 'selected_country' in st.session_state:
@@ -678,6 +1349,12 @@ def main():
         page_trends()
     elif st.session_state.page == 'insights':
         page_insights()
+    elif st.session_state.page == 'sectors':
+        page_sectors()
+    elif st.session_state.page == 'scenario':
+        page_scenario()
+    elif st.session_state.page == 'comparison':
+        page_comparison()
 
 if __name__ == '__main__':
     main()
